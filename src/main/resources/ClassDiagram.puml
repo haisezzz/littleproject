@@ -1,0 +1,142 @@
+@startuml ClassDiagram
+
+skinparam classAttributeIconSize 0
+skinparam PackageBackgroundColor #ffa7a7
+skinparam PackageBorderColor #7f3e3e
+skinparam PackageBorderColor<<FolderStyle>> #6A1B9A
+
+hide stereotype
+
+package littleproject {
+
+    package classes {
+
+        abstract class Activity #FFF3CD {
+            - id : int
+            - name : String
+            - maxPpl : int
+            - price : double
+            - date : String
+            - participants : List<Member>
+            + {abstract} performActivity()
+            + {abstract} getDescription()
+            + displayBasicInfo()
+            + addMember()
+            + isFull() : boolean
+            + bookMember()
+            + cancelMember()
+        }
+
+        class Member #c8eafa {
+            - id : String
+            - name : String
+            - age : int
+            - email : String
+            + getId() : String
+            + toString()
+        }
+
+        class Booking #ddf6df {
+            - bookingId : int
+            - member : Member
+            - activity : Activity
+            - dateTime : LocalDateTime
+            + getBookingId() : int
+            + getMember() : Member
+            + getActivity() : Activity
+            + getDateTime() : String
+            + toString()
+        }
+
+        class Repository<T> #ffe8cc {
+            - items : List<T>
+            + add()
+            + getAll() : List<T>
+            + getCount() : int
+        }
+
+        package activities <<FolderStyle>> #dabaf6 {
+
+            class YogaAct #F3E5F5 {
+                + performActivity()
+                + getDescription()
+            }
+
+            class SwimmingAct #F3E5F5 {
+                + performActivity()
+                + getDescription()
+            }
+
+            class ClimbingAct #F3E5F5 {
+                + performActivity()
+                + getDescription()
+            }
+        }
+    }
+
+    package interfaces {
+        interface Bookable {
+            + bookMember()
+            + cancelMember()
+        }
+    }
+
+    package exceptions {
+        class ActivityFullException
+    }
+
+    package database #ffd6d6 {
+        class DatabaseManager #ffecec {
+            + {static} connect() : Connection
+            + {static} initialize()
+        }
+
+        class MemberDAO #ffecec {
+            + {static} save()
+            + {static} loadAll() : List<Member>
+            + {static} delete()
+        }
+
+        class ActivityDAO #ffecec {
+            + {static} save()
+            + {static} loadAll() : List<Activity>
+            + {static} delete()
+        }
+
+        class BookingDAO #ffecec {
+            + {static} save()
+            + {static} loadAll() : List<Booking>
+            + {static} delete()
+            + {static} deleteByActivityId()
+        }
+    }
+}
+
+' Inheritance
+Activity <|-- YogaAct
+Activity <|-- SwimmingAct
+Activity <|-- ClimbingAct
+Exception <|-- ActivityFullException
+
+' Interface
+Bookable <|.. Activity
+
+' Compositions
+Booking *-- Member
+Booking *-- Activity
+Activity *-- Member
+
+' Repository usage
+Repository "1" o-- "many" Member
+Repository "1" o-- "many" Activity
+Repository "1" o-- "many" Booking
+
+' DAO dependencies
+MemberDAO ..> Member
+ActivityDAO ..> Activity
+BookingDAO ..> Booking
+DatabaseManager <.. MemberDAO
+DatabaseManager <.. ActivityDAO
+DatabaseManager <.. BookingDAO
+
+@enduml
